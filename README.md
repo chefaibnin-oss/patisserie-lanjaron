@@ -13,27 +13,36 @@ This repository is connected to **Vercel**: every push to `main` is built and
 deployed automatically. The build command lives in `vercel.json` and runs two
 steps:
 
-1. `scripts/decode-images.sh` restores the photos and the favicon from base64
+1. `scripts/fetch-images.sh` restores the photos and the favicon (see below)
 2. `next build` produces the fully static site (`out/`)
 
 The live URL is shown in the Vercel project dashboard.
 
+## Where do the photos come from?
+
+This repository was created through a text-only API, so the photos are not
+committed here as full files. `scripts/fetch-images.sh` restores them before
+every build, using two possible sources:
+
+1. **Network (default):** the photos are stored as base64 text chunks on
+   [paste.rs](https://paste.rs) — the chunk URLs and SHA-256 checksums are
+   hardcoded in the script. The chunks are downloaded, concatenated,
+   checksum-verified and decoded into `public/images/` and `app/favicon.ico`.
+2. **Local (offline):** if a file `assets-b64/<name>.b64` exists in the
+   repository, the script uses it instead of the network.
+
+The build fails loudly if any checksum does not match, so a broken photo can
+never reach a deployment silently.
+
 ## Run it locally
 
 ```bash
-bash scripts/decode-images.sh   # one-time: restore photos + favicon from base64
+bash scripts/fetch-images.sh   # restores photos + favicon (network mode)
 npm install
 npm run dev                    # development server → http://localhost:3000
 ```
 
 Production static export: `npm run build` — the ready-to-host site is written to `out/`.
-
-## Why are the photos stored as `.b64` files?
-
-To keep this repository 100 % plain text, the seven photos and the favicon are
-stored as base64 text in `assets-b64/`.
-`scripts/decode-images.sh` converts them back to normal binary files — the
-Vercel build does this automatically before every build.
 
 ## Structure
 
@@ -41,10 +50,10 @@ Vercel build does this automatically before every build.
 |---|---|
 | `app/` | Next.js App Router entry — layout, page, global styles, favicon |
 | `components/site.tsx` | The entire one-page site |
-| `assets-b64/` | Photos + favicon, base64-encoded (text-safe storage) |
-| `public/images/` | Photos (created by `scripts/decode-images.sh`) |
-| `scripts/decode-images.sh` | Restores the photos and favicon from base64 |
-| `vercel.json` | Vercel build command (decode images, then build) |
+| `public/images/` | Photos (created by `scripts/fetch-images.sh`) |
+| `scripts/fetch-images.sh` | Restores the photos and favicon (paste.rs chunks or local base64) |
+| `assets-b64/` | Optional local base64 copies of the photos (offline mode) |
+| `vercel.json` | Vercel build command (fetch images, then build) |
 
 ## Site content
 
