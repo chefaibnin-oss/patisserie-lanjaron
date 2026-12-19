@@ -16,7 +16,7 @@ steps:
 1. `scripts/fetch-images.sh` restores the photos and the favicon (see below)
 2. `next build` produces the fully static site (`out/`)
 
-The live URL is shown in the Vercel project dashboard.
+The site is live at: **https://patisserie-lanjaron-two.vercel.app**
 
 ## Where do the photos come from?
 
